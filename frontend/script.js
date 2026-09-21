@@ -2,6 +2,63 @@ const API = ["localhost", "127.0.0.1"].includes(window.location.hostname)
     ? `${window.location.protocol}//${window.location.hostname}:3002`
     : `http://${window.location.hostname}:3002`;
 
+const savedTheme = localStorage.getItem("theme") || "dark";
+document.body.dataset.theme = savedTheme;
+let themeCycleTimer = null;
+
+function updateThemeToggle() {
+    const toggle = document.getElementById("themeToggle");
+    if (!toggle) return;
+
+    const isLight = document.body.dataset.theme === "light";
+
+    toggle.textContent = isLight ? "Dark mode" : "Light mode";
+    toggle.setAttribute(
+        "aria-label",
+        isLight ? "Switch to dark mode" : "Switch to light mode"
+    );
+}
+
+function setTheme(theme) {
+    document.body.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+    updateThemeToggle();
+}
+
+function triggerThemeCycle() {
+    clearTimeout(themeCycleTimer);
+
+    document.body.classList.remove("theme-flash");
+    void document.body.offsetWidth;
+
+    setTheme("light");
+    document.body.classList.add("theme-flash");
+
+    themeCycleTimer = setTimeout(() => {
+        document.body.classList.remove("theme-flash");
+        setTheme("dark");
+    }, 1000);
+}
+
+function toggleTheme() {
+    const currentTheme = document.body.dataset.theme || "dark";
+    const newTheme = currentTheme === "light" ? "dark" : "light";
+
+    clearTimeout(themeCycleTimer);
+    document.body.classList.remove("theme-flash");
+    setTheme(newTheme);
+}
+
+function triggerAddTaskThemeCycle() {
+    triggerThemeCycle();
+}
+
+window.toggleTheme = toggleTheme;
+window.triggerAddTaskThemeCycle = triggerAddTaskThemeCycle;
+window.setTheme = setTheme;
+
+document.addEventListener("DOMContentLoaded", updateThemeToggle);
+
 // ===============================
 // LOAD ALL TASKS
 // ===============================
@@ -30,6 +87,7 @@ async function loadTasks() {
             const li = document.createElement("li");
 
             li.className = "task-item";
+            li.dataset.taskId = task.id;
 
             li.innerHTML = `
                 <span class="task-title">${escapeHTML(task.title)}</span>
@@ -65,6 +123,11 @@ async function loadTasks() {
 // ===============================
 // ADD TASK
 // ===============================
+async function addTaskAndToggleTheme() {
+    await addTask();
+    triggerAddTaskThemeCycle();
+}
+
 async function addTask() {
 
     const input = document.getElementById("taskInput");
@@ -181,14 +244,30 @@ async function deleteTask(id) {
 // ===============================
 async function updateTask(id, oldTitle) {
 
-    const newTitle = prompt(
-        "Update task:",
-        oldTitle
-    );
+    const item = document.querySelector(`.task-item[data-task-id="${id}"]`);
 
-    if (newTitle === null) {
+    if (!item) {
         return;
     }
+
+    const titleElement = item.querySelector(".task-title");
+    const input = document.createElement("input");
+
+    input.className = "edit-input";
+    input.type = "text";
+    input.value = oldTitle;
+
+    titleElement.replaceWith(input);
+
+    const updateButton = item.querySelector(".update-btn");
+    updateButton.textContent = "Save";
+    updateButton.onclick = () => saveTaskUpdate(id, input.value, item);
+    input.focus();
+    input.select();
+}
+
+
+async function saveTaskUpdate(id, newTitle, item) {
 
     const title = newTitle.trim();
 
@@ -278,7 +357,7 @@ document.addEventListener("DOMContentLoaded", () => {
         input.addEventListener("keydown", (event) => {
 
             if (event.key === "Enter") {
-                addTask();
+                addTaskAndToggleTheme();
             }
 
         });

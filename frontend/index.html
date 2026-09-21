@@ -15,11 +15,24 @@
 
         <div class="card">
 
-            <h1>Ela Tasks</h1>
+            <div class="card-header">
+                <div>
+                    <h1>Ela Tasks</h1>
 
-            <p class="subtitle">
-                My first feature running on 
-            </p>
+                    <p class="subtitle">
+                        Keep your day clear, one task at a time.
+                    </p>
+                </div>
+
+                <button
+                    id="themeToggle"
+                    class="theme-toggle"
+                    type="button"
+                    aria-label="Switch to light mode"
+                    onclick="toggleTheme()">
+                    Light mode
+                </button>
+            </div>
 
             <!-- Add Task -->
             <div class="input-area">
@@ -32,13 +45,16 @@
 
                 <button
                     class="add-btn"
-                    onclick="addTask()">
+                    onclick="addTaskAndToggleTheme()
+                    ">
                     Add Task
                 </button>
 
             </div>
 
             <h2>My Tasks</h2>
+
+            <p class="section-text">Add a task below and keep track of what needs your attention.</p>
 
             <!-- Tasks will appear here -->
             <ul id="taskList"></ul>
@@ -51,7 +67,7 @@
 
     </div>
 
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=3"></script>
 
 </body>
 </html>
